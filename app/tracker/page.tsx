@@ -101,7 +101,9 @@ export default function Tracker() {
         console.error('Error calculating analytics:', err);
       }
     }
-  }, [entries, loading, error, calculateAnalytics]);
+    // calculateAnalytics is recreated every render, so depending on it caused an endless re-render loop
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [entries, loading, error]);
 
   // Initialize Chart.js when component mounts
   useEffect(() => {
@@ -549,8 +551,13 @@ export default function Tracker() {
             min-width: 100px;
             text-align: center;
             white-space: nowrap;
-            font-size: 14px;
+            font-size: 15px;
             padding: 8px 12px;
+            min-height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            touch-action: manipulation;
           }
           
           .nav-tab-icon {
@@ -607,7 +614,10 @@ export default function Tracker() {
             color: #4E4A47;
             cursor: pointer;
             padding: 8px;
+            min-width: 44px;
+            min-height: 44px;
             border-radius: 8px;
+            touch-action: manipulation;
             transition: all 0.2s ease;
             display: flex;
             align-items: center;
@@ -633,8 +643,8 @@ export default function Tracker() {
           .editing-input {
             border: 1px solid #D8A7B1;
             border-radius: 4px;
-            padding: 4px 8px;
-            font-size: 14px;
+            padding: 8px 10px;
+            font-size: 16px; /* 16px stops iOS zooming in on focus */
             width: 100%;
             margin: 2px 0;
           }
@@ -709,9 +719,10 @@ export default function Tracker() {
           
           @media (max-width: 768px) {
             .nav-tab {
-              font-size: 12px;
+              font-size: 14px;
               padding: 6px 8px;
-              min-width: 80px;
+              min-width: 72px;
+              min-height: 48px;
             }
             .nav-tab-icon {
               margin-right: 2px;
@@ -735,6 +746,17 @@ export default function Tracker() {
           <img src="/lucy-scott-wordmark.png" alt="Lucy Scott Hair" className="mx-auto mb-4" style={{maxWidth: '250px', height: 'auto'}} />
           <h1 className="text-4xl md:text-5xl font-bold text-gray-700 mb-2" style={{fontFamily: "'Playfair Display', serif"}}>Business Tracker</h1>
           <p className="text-lg text-gray-600" style={{fontFamily: "'Source Sans 3', sans-serif", fontWeight: 300}}>Track your income, expenses, and analytics</p>
+          <button
+            type="button"
+            onClick={async () => {
+              await fetch('/api/auth/logout', { method: 'POST' });
+              window.location.replace('/tracker/login');
+            }}
+            className="mt-3 text-sm text-gray-500 underline"
+            style={{minHeight: 44, padding: '0 12px'}}
+          >
+            Sign out
+          </button>
         </div>
 
         {/* Main Container */}
@@ -995,7 +1017,7 @@ export default function Tracker() {
                 {entries.length === 0 ? (
                   <p className="text-center text-gray-500 py-8">No entries yet. Add your first entry to get started!</p>
                 ) : (
-                  entries.slice().reverse().map((entry) => (
+                  entries.map((entry) => (
                     <div key={entry.id} className="entry-item">
                       {editingEntry === entry.id.toString() ? (
                         <div className="flex-1 grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
