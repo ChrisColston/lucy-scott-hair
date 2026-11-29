@@ -4,12 +4,11 @@
 
 [build.environment]
   NODE_VERSION = "18"
-  DATABASE_URL = "postgresql://neondb_owner:npg_Wp08SgCnzwFt@ep-calm-rain-aei8g1fq-pooler.c-2.us-east-2.aws.neon.tech/neondb?channel_binding=require&sslmode=require"
+  # DATABASE_URL is set in Netlify > Site configuration > Environment variables
 
 # Next.js runtime configuration for API routes
 [context.production.environment]
   NETLIFY_NEXT_PLUGIN_SKIP = "false"
-  DATABASE_URL = "postgresql://neondb_owner:npg_Wp08SgCnzwFt@ep-calm-rain-aei8g1fq-pooler.c-2.us-east-2.aws.neon.tech/neondb?channel_binding=require&sslmode=require"
 
 # Form handling and notifications
 [[forms]]

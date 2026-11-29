@@ -1,8 +1,8 @@
 "use client"
 
-import Script from 'next/script'
 import { useEffect, useState, useRef, useCallback } from 'react'
 import { useEntries } from '@/hooks/useEntries'
+import { useLegacyImport } from '@/hooks/useLegacyImport'
 import ChartComponent from './components/ChartComponent'
 import { 
   FiPlus, 
@@ -69,6 +69,7 @@ export default function Tracker() {
     createEntry = () => Promise.resolve(), 
     updateEntry = () => Promise.resolve(), 
     deleteEntry: deleteEntryFromDB = () => Promise.resolve(),
+    fetchEntries = () => Promise.resolve(),
     calculateAnalytics = () => ({
       totalIncome: 0,
       totalExpenses: 0,
@@ -78,6 +79,9 @@ export default function Tracker() {
     })
   } = useEntries();
   
+  // One-off: copy any entries saved by the old offline tracker into the database
+  useLegacyImport(fetchEntries);
+
   // Derived state
   const today = new Date().toISOString().split('T')[0];
   
@@ -1094,11 +1098,6 @@ export default function Tracker() {
       {/* Chart Component */}
       <ChartComponent entries={entries} activeTab={activeTab} />
       
-      {/* Scripts */}
-      <Script src="https://cdn.jsdelivr.net/npm/date-fns@2.29.3/index.min.js" strategy="beforeInteractive" />
-      <Script src="/tracker/tracker-app.js" strategy="afterInteractive" />
-      <Script src="/tracker/tracker-analytics.js" strategy="afterInteractive" />
-      <Script src="/tracker/tracker-pwa.js" strategy="afterInteractive" />
     </>
   );
 }
