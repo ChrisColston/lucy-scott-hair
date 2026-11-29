@@ -517,6 +517,25 @@ export default function Tracker() {
             transition: border-color 0.3s ease;
             background: white;
             width: 100%;
+            max-width: 100%;
+            min-width: 0;
+            box-sizing: border-box;
+          }
+
+          /* iOS Safari gives date inputs a fixed intrinsic width, so once a
+             date is picked they can spill out of the card. Strip the native
+             styling and keep the text left-aligned. */
+          input[type="date"].lucy-input {
+            -webkit-appearance: none;
+            appearance: none;
+            display: block;
+            min-height: 60px;
+            line-height: normal;
+            text-align: left;
+          }
+          input[type="date"].lucy-input::-webkit-date-and-time-value {
+            text-align: left;
+            margin: 0;
           }
           
           .lucy-select {
