@@ -1,6 +1,13 @@
 import { useState, useEffect } from 'react';
 import { TrackerEntry } from '@/lib/schema';
 
+// If the login has expired, send Lucy back to the sign-in page.
+function handleUnauthorised(response: Response) {
+  if (response.status === 401 && typeof window !== 'undefined') {
+    window.location.replace('/tracker/login');
+  }
+}
+
 export function useEntries() {
   const [entries, setEntries] = useState<TrackerEntry[]>([]);
   const [loading, setLoading] = useState(true);
@@ -19,6 +26,7 @@ export function useEntries() {
       });
       
       if (!response.ok) {
+        handleUnauthorised(response);
         const errorText = await response.text();
         console.error('API Error:', response.status, errorText);
         throw new Error(`Failed to fetch entries: ${response.status} ${errorText}`);
@@ -50,6 +58,7 @@ export function useEntries() {
       });
 
       if (!response.ok) {
+        handleUnauthorised(response);
         const errorText = await response.text();
         console.error('Failed to create entry. Status:', response.status, 'Response:', errorText);
         throw new Error(`Failed to create entry: ${response.status} ${errorText}`);
@@ -77,6 +86,7 @@ export function useEntries() {
       });
 
       if (!response.ok) {
+        handleUnauthorised(response);
         throw new Error('Failed to update entry');
       }
 
@@ -99,6 +109,7 @@ export function useEntries() {
       });
 
       if (!response.ok) {
+        handleUnauthorised(response);
         throw new Error('Failed to delete entry');
       }
 
